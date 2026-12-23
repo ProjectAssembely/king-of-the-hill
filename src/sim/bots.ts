@@ -1,5 +1,6 @@
 // The NPCs. They use exactly the same inputs a person does: a wanted direction, an aim and
-// buttons. Difficulty changes aim error, reaction time and how carefully they mind the edge.
+// buttons. Difficulty changes aim error, reaction time and how hard they fight to get back on.
+// Easy ones also mostly bother each other, fire in short bursts and do not race for The Slipper.
 
 import type { Game } from './game';
 import { floorAt, trace } from './physics';
@@ -22,8 +23,8 @@ interface Mind {
 
 const minds = new WeakMap<Player, Mind>();
 /** Easy, medium, hard, insane. */
-const SKILL = [
-  { err: 0.17, react: 0.5, turn: 5, grab: 9, lead: 0.3 },
+const SKILL: { err: number; react: number; turn: number; grab: number; lead: number; gentle?: boolean }[] = [
+  { err: 0.3, react: 1.3, turn: 3, grab: 5, lead: 0, gentle: true },
   { err: 0.085, react: 0.24, turn: 8, grab: 14, lead: 0.6 },
   { err: 0.04, react: 0.1, turn: 12, grab: 20, lead: 0.85 },
   { err: 0.008, react: 0.02, turn: 22, grab: 34, lead: 1 },
@@ -48,8 +49,8 @@ function steer(g: Game, p: Player, wx: number, wz: number): [number, number] {
   return [-p.x / d, -p.z / d];
 }
 
-export function think(g: Game, p: Player, dt: number): void {
-  const r = g.rand, sk = SKILL[g.opts.difficulty], i = p.input;
+export function think(g: Game, p: Player, dt: number, level: number = g.opts.difficulty): void {
+  const r = g.rand, sk = SKILL[level], i = p.input;
   let m = minds.get(p);
   if (!m) minds.set(p, (m = { target: -1, retarget: 0, think: 0, strafe: 1, wobble: 0, err: 0, errP: 0, stuck: 0, trigger: 0, dirX: 0, dirZ: 0 }));
   i.jump = i.dash = i.grab = false;
@@ -61,7 +62,7 @@ export function think(g: Game, p: Player, dt: number): void {
     const d = Math.hypot(p.x, p.z) || 1;
     i.mx = -p.x / d; i.mz = -p.z / d; i.fire = false;
     if (p.vy < -1 && p.jumps > 0 && p.stun < 0.3) i.jump = !p.jumpHeld;
-    else if (p.vy < -2 && p.dashCd === 0 && p.y < 1.5) i.dash = true;
+    else if (!sk.gentle && p.vy < -2 && p.dashCd === 0 && p.y < 1.5) i.dash = true;
     return;
   }
 
@@ -72,7 +73,7 @@ export function think(g: Game, p: Player, dt: number): void {
     t = undefined;
     for (const q of g.players) {
       if (q === p || !q.alive) continue;
-      const s = Math.hypot(q.x - p.x, q.z - p.z) + Math.abs(q.y - p.y) * 2 + r() * 9 - Math.hypot(q.x, q.z) * 0.15;
+      const s = Math.hypot(q.x - p.x, q.z - p.z) + Math.abs(q.y - p.y) * 2 + r() * 9 - Math.hypot(q.x, q.z) * 0.15 + (sk.gentle && !q.bot ? 14 : 0);
       if (s < best) { best = s; t = q; }
     }
     m.target = t?.id ?? -1;
@@ -89,8 +90,8 @@ export function think(g: Game, p: Player, dt: number): void {
     let pick: Pickup | undefined, pd = p.weapon === GLOVE ? sk.grab + 6 : 0;
     for (const k of g.picks) {
       if (k.y - k.floor > 9 || Math.abs(k.floor - p.y) > 2.5) continue;
-      const d = Math.hypot(k.x - p.x, k.z - p.z) - (k.w === SLIPPER ? 25 : 0);
-      if ((p.weapon === GLOVE || k.w === SLIPPER) && d < pd) { pd = d; pick = k; }
+      const d = Math.hypot(k.x - p.x, k.z - p.z) - (k.w === SLIPPER && !sk.gentle ? 25 : 0);
+      if ((p.weapon === GLOVE || (k.w === SLIPPER && !sk.gentle)) && d < pd) { pd = d; pick = k; }
     }
     if (pick) { gx = pick.x - p.x; gz = pick.z - p.z; hold = Math.hypot(gx, gz) < 0.3; }
     else if (t) {
@@ -129,5 +130,5 @@ export function think(g: Game, p: Player, dt: number): void {
     if (m.trigger < -0.05) m.trigger = sk.react * (0.5 + r());
     else if (m.trigger <= 0.02) i.fire = trace(g.world, p.x, p.y + 1.05, p.z, t.x, t.y + 1, t.z) >= 1;
   }
-  if (w.cd <= 0.12 && Math.abs(turn) < 0.25 && d < w.range * 0.95 && t.inv <= 0) i.fire = trace(g.world, p.x, p.y + 1.05, p.z, t.x, t.y + 1, t.z) >= 1;
+  if (w.cd <= 0.12 && !(sk.gentle && m.wobble % 2 > 0.5) && Math.abs(turn) < 0.25 && d < w.range * 0.95 && t.inv <= 0) i.fire = trace(g.world, p.x, p.y + 1.05, p.z, t.x, t.y + 1, t.z) >= 1;
 }

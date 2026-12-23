@@ -52,6 +52,7 @@ export const WEAPONS: Weapon[] = [
   { id: 'tuna', name: 'Tuna Launcher', color: 0x5f8fb8, ammo: 6, cd: 0.7, knock: 21, lift: 8.5, weight: 8, range: 22, speed: 31, grav: 13, r: 0.35, reach: 0.7, bounces: 1, life: 2.5 },
   { id: 'hole', name: 'Black Hole in a Jar', color: 0x7a3cff, ammo: 2, cd: 1.2, knock: 24, lift: 11, weight: 4, range: 22, speed: 22, grav: 18, r: 0.35, splash: 7, life: 4, hole: true },
   { id: 'piano', name: 'Piano Launcher', color: 0x6b4a35, ammo: 3, cd: 1.3, knock: 26, lift: 11, weight: 5, range: 22, speed: 24, grav: 20, r: 0.75, splash: 6, life: 5 },
+  { id: 'png', name: 'gun.png', color: 0xffffff, ammo: 12, cd: 0.32, knock: 13, lift: 4.5, weight: 9, range: 30, speed: 62, grav: 0, r: 0.2, reach: 0.35, life: 0.9 },
   { id: 'slipper', name: 'THE SLIPPER', color: 0xff5fa2, ammo: 3, cd: 0.8, knock: 62, lift: 17, weight: 2.2, range: 34, speed: 46, grav: 3, r: 0.6, life: 2, pierce: true, stun: 2 },
 ];
 

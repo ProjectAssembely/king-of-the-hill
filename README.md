@@ -5,7 +5,7 @@ still standing on a floating island.
 
 - **Nine islands:** Downtown, Dusty Gulch, Sakura Town, Frostbite Village (icy ground), Candy
   Kingdom (bouncy gumdrops), Pirate Cove, Neon Nights, Haunted Hollow and Moon Base (low gravity).
-- **Sixteen weapons** parachute in at random, from the Rubber Chicken Launcher to the Piano
+- **Seventeen weapons** parachute in at random, from the Rubber Chicken Launcher to the Piano
   Launcher. **The Slipper** falls exactly once a round and sends people further than anything else.
 - **Solo or online:** host a game, share the five-character code or link, and up to ten people
   can play. NPCs fill the empty places.

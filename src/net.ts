@@ -5,7 +5,7 @@ import Peer, { type DataConnection } from 'peerjs';
 import type { Fighter } from './sim/game';
 import type { Ev, Options, Phase } from './sim/types';
 
-const PREFIX = 'koth-knockout-v2-';
+const PREFIX = 'koth-knockout-v3-';
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const SILENCE = 8000;
 export const CODE_LENGTH = 5;

@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import type { Builder, Piece } from '../sim/kit';
 import type { Player } from '../sim/types';
+import bulletPng from '../assets/bullet.png?inline';
+import gunPng from '../assets/gun.png?inline';
 import { SLIPPER, WEAPONS } from '../sim/weapons';
 import { buildPiece } from './build';
 
@@ -70,6 +72,28 @@ const SHOT: Record<string, Piece> = {
   slipper: slipperShoe, bubble: (b) => b.ball(0, 0, 0, 0.1, 0.1, 0.1, 0xffffff, { glow: true }),
 };
 
+// gun.png is exactly that: a flat, unlit picture, white background and all.
+const picture = (url: string) => {
+  const map = new THREE.TextureLoader().load(url);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  return { map, toneMapped: false, fog: false };
+};
+function gunPicture(): THREE.Group {
+  const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), new THREE.MeshBasicMaterial({ ...picture(gunPng), side: THREE.DoubleSide }));
+  // Turned a little, or its owner would only ever see the edge of the paper.
+  m.rotation.y = -Math.PI / 2 + 0.75;
+  m.position.set(-0.06, 0.03, 0.2);
+  m.castShadow = true;
+  g.add(m);
+  return g;
+}
+function bulletPicture(): THREE.Group {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial(picture(bulletPng)));
+  s.scale.set(0.6, 0.3, 1);
+  return new THREE.Group().add(s);
+}
+
 const cache = new Map<string, THREE.Group>();
 function cached(key: string, make: () => THREE.Group): THREE.Group {
   let g = cache.get(key);
@@ -80,9 +104,9 @@ const glass = (c: number, o: number) => new THREE.MeshStandardMaterial({ color: 
 const ball = new THREE.SphereGeometry(1, 20, 14), cube = new THREE.BoxGeometry(1, 1, 1);
 const bubbleMat = glass(0xa8ecff, 0.35), iceMat = glass(0x8fdcff, 0.55), holeMat = new THREE.MeshBasicMaterial({ color: 0x0c0420 });
 
-export const heldModel = (w: number) => cached(`h${w}`, () => buildPiece(HELD[WEAPONS[w].id]));
+export const heldModel = (w: number) => cached(`h${w}`, () => (WEAPONS[w].id === 'png' ? gunPicture() : buildPiece(HELD[WEAPONS[w].id])));
 export function shotModel(w: number): THREE.Group {
-  const id = WEAPONS[w].id, g = cached(`s${w}`, () => buildPiece(SHOT[id] ?? popcornP));
+  const id = WEAPONS[w].id, g = cached(`s${w}`, () => (id === 'png' ? bulletPicture() : buildPiece(SHOT[id] ?? popcornP)));
   if (id === 'bubble') { const m = new THREE.Mesh(ball, bubbleMat); m.scale.setScalar(0.55); g.add(m); }
   if (id === 'slipper') g.scale.setScalar(1.8);
   if (id === 'hole') { const m = new THREE.Mesh(ball, holeMat); m.name = 'void'; m.visible = false; g.add(m); }

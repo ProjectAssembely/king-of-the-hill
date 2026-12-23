@@ -61,6 +61,7 @@ export const sfx = {
       case 'freeze': tone(1800, 500, 0.22, 'sine', 0.16 * v); break;
       case 'blower': hiss(900, 0.14, 0.14 * v, 'bandpass'); break;
       case 'boombox': tone(110, 45, 0.45, 'sawtooth', 0.4 * v); tone(220, 90, 0.3, 'square', 0.15 * v); break;
+      case 'png': hiss(1500, 0.13, 0.4 * v); tone(190, 55, 0.12, 'square', 0.16 * v); break;
       case 'tuna': hiss(1200, 0.18, 0.3 * v, 'bandpass'); break;
       case 'slipper': tone(260, 1300, 0.35, 'triangle', 0.35 * v); hiss(3000, 0.4, 0.2 * v, 'bandpass'); break;
       case 'hole': tone(90, 300, 0.4, 'sine', 0.3 * v); break;
