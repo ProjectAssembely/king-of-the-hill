@@ -1,9 +1,14 @@
-# Runs only once this folder is the root of its own repository.
 name: Publish to GitHub Pages
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  # While Pages is set to "Deploy from a branch", GitHub also publishes the raw source on every
+  # push. Publishing once more after that keeps the built game live. With Source set to
+  # "GitHub Actions" that extra run never happens.
+  workflow_run:
+    workflows: [pages build and deployment]
+    types: [completed]
 permissions:
   contents: read
   pages: write
