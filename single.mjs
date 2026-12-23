@@ -1,4 +1,5 @@
-// Packs the whole game into one HTML file that plays by double-clicking it.
+// Packs the whole game into one HTML file that plays by double-clicking it, and puts the same file
+// at the top of the repository, where GitHub Pages serves it.
 import { build } from 'vite';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -12,3 +13,4 @@ const html = String(files.find((f) => f.fileName === 'index.html').source)
   .replace('</body>', () => `<script type="module">${js}</script></body>`);
 mkdirSync('single', { recursive: true });
 writeFileSync('single/king-of-the-hill.html', html);
+writeFileSync('index.html', html);

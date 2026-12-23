@@ -30,13 +30,13 @@ Then open the address it prints. You need a keyboard and mouse.
 | E | Swap for the weapon at your feet |
 | Esc | Pause menu, mouse speed, volume |
 
-## Put it on GitHub Pages
+## The online version
 
-The build is only static files, so Pages can host it as it is.
+It is live at https://projectassembely.github.io/king-of-the-hill/.
 
-1. Make this folder its own GitHub repository.
-2. In the repository, open Settings, then Pages, and set Source to "GitHub Actions".
-3. Push to `main`. `.github/workflows/pages.yml` tests, builds and publishes it.
+`index.html` in the top folder is the finished game in one file, made by `npm run single`. Run
+that and commit the result with every change, then push to `main` to publish it. The page to edit
+is `src/index.html`.
 
 ## How online play works
 
@@ -54,7 +54,7 @@ with WebRTC. The free public [PeerJS](https://peerjs.com/) service matches a cod
 ```sh
 npm test         # physics, weapons, and NPC-only rounds on every map
 npm run build    # type-check and build into dist/
-npm run single   # the whole game as one HTML file, single/king-of-the-hill.html
+npm run single   # the whole game as one HTML file, index.html and single/king-of-the-hill.html
 ```
 
 - `src/sim/` is the game itself, with no graphics: `physics.ts`, `weapons.ts` (all weapon numbers),
